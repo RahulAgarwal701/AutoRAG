@@ -68,7 +68,7 @@ services:
       - key: AWS_SECRET_ACCESS_KEY
         sync: false
       - key: AWS_REGION
-        value: ap-south-1
+        value: ap-southeast-2
       - key: S3_BUCKET
         sync: false
       - key: GEMINI_API_KEY
@@ -164,7 +164,7 @@ services:
       - key: AWS_SECRET_ACCESS_KEY
         sync: false
       - key: AWS_REGION
-        value: ap-south-1
+        value: ap-southeast-2
       - key: S3_BUCKET
         sync: false
       - key: GEMINI_API_KEY
