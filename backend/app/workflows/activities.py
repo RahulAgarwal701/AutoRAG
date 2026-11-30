@@ -147,6 +147,24 @@ async def embed_chunks(input: EmbedInput) -> str:
     return await _write_json(f"{input.artifact_prefix}/embedded.json", document.model_dump_json())
 
 
+FILTERED_PAYLOAD_FIELDS = ("tenant_id", "agent_id", "document_id")
+
+
+async def _ensure_payload_indexes(client: AsyncQdrantClient, collection: str) -> None:
+    """Create keyword indexes for every payload field used in retrieval filters.
+
+    Qdrant Cloud rejects filtered queries on unindexed fields, so these must exist
+    before the first search. Creating an index that already exists is a no-op.
+    """
+    for field in FILTERED_PAYLOAD_FIELDS:
+        await client.create_payload_index(
+            collection_name=collection,
+            field_name=field,
+            field_schema=models.PayloadSchemaType.KEYWORD,
+            wait=True,
+        )
+
+
 @activity.defn(name="upsert_to_qdrant")
 async def upsert_to_qdrant(input: UpsertInput) -> int:
     settings = get_settings()
@@ -166,6 +184,7 @@ async def upsert_to_qdrant(input: UpsertInput) -> int:
         except UnexpectedResponse as exc:
             if exc.status_code != 409:
                 raise
+    await _ensure_payload_indexes(client, collection)
     raw = await get_storage_service().get_bytes(input.embedded_key)
     document = EmbeddedDocument.model_validate_json(raw)
     namespace = uuid.UUID(input.document_id)
