@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+from app.api.routes.admin import router as admin_router
 from app.api.routes.agents import router as agents_router
 from app.api.routes.api_keys import router as api_keys_router
 from app.api.routes.auth import router as auth_router
@@ -27,4 +28,5 @@ protected_api_router.include_router(evaluations_router)
 protected_api_router.include_router(api_keys_router)
 protected_api_router.include_router(chat_router)
 protected_api_router.include_router(usage_router)
+protected_api_router.include_router(admin_router)
 api_router.include_router(protected_api_router)

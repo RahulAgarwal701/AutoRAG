@@ -35,6 +35,9 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 15
     refresh_token_expire_days: int = 7
+    remember_me_refresh_token_expire_days: int = 30
+    admin_emails: CorsOrigins = []
+    google_client_id: str | None = None
     widget_session_token_expire_minutes: int = 30
     widget_policy_token: SecretStr | None = None
     api_key_rate_limit: int = 60
@@ -102,6 +105,7 @@ class Settings(BaseSettings):
         "xai_api_key",
         "web_search_api_key",
         "cors_origin_regex",
+        "google_client_id",
         "widget_policy_token",
         "temporal_api_key",
         "temporal_mtls_cert",
@@ -126,6 +130,10 @@ class Settings(BaseSettings):
         if isinstance(value, str) and value.startswith("postgresql://"):
             return value.replace("postgresql://", "postgresql+asyncpg://", 1)
         return value
+
+    def is_admin_email(self, email: str) -> bool:
+        normalized = email.strip().lower()
+        return any(normalized == admin.strip().lower() for admin in self.admin_emails)
 
 
 @lru_cache

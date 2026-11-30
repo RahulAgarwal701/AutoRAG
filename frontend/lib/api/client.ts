@@ -8,6 +8,67 @@ export type ApiKey = components["schemas"]["ApiKeyRead"];
 export type ApiKeyCreated = components["schemas"]["ApiKeyCreated"];
 export type UsageSummary = components["schemas"]["UsageSummary"];
 
+export type CurrentUser = {
+  id: string;
+  email: string;
+  created_at: string;
+  full_name: string | null;
+  avatar_url: string | null;
+  last_login_at: string | null;
+  auth_provider: "password" | "google" | "password+google" | string;
+  is_admin: boolean;
+};
+
+export type Citation = {
+  index?: number | null;
+  document: string;
+  page?: number | null;
+  snippet: string;
+  link: string;
+};
+
+export type AdminOverview = {
+  generated_at: string;
+  totals: {
+    users: number;
+    new_users_7d: number;
+    active_users_7d: number;
+    agents: number;
+    documents: number;
+    documents_ready: number;
+    documents_failed: number;
+    indexed_chunks: number;
+    chat_sessions: number;
+    questions: number;
+    questions_7d: number;
+    active_api_keys: number;
+  };
+  daily: { day: string; signups: number; questions: number; documents: number }[];
+  users: {
+    id: string;
+    email: string;
+    full_name: string | null;
+    auth_provider: string;
+    created_at: string;
+    last_login_at: string | null;
+    agents: number;
+    documents: number;
+    questions: number;
+    is_admin: boolean;
+  }[];
+  top_agents: {
+    id: string;
+    name: string;
+    owner_email: string;
+    llm_provider: string;
+    model: string;
+    documents: number;
+    questions: number;
+    created_at: string;
+  }[];
+  providers: Record<string, number>;
+};
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -89,4 +150,16 @@ export const api = {
       method: "POST",
     }),
   usage: () => apiRequest<UsageSummary>("/usage"),
+  me: () => apiRequest<CurrentUser>("/auth/me"),
+  updateMe: (payload: { full_name: string | null }) =>
+    apiRequest<CurrentUser>("/auth/me", { method: "PATCH", body: JSON.stringify(payload) }),
+  changePassword: (payload: { current_password: string | null; new_password: string }) =>
+    apiRequest<void>("/auth/me/password", { method: "POST", body: JSON.stringify(payload) }),
+  adminOverview: (days = 30) => apiRequest<AdminOverview>(`/admin/overview?days=${days}`),
 };
+
+/** Extracts a human-readable message from any backend error body. */
+export function readErrorMessage(payload: unknown, fallback = "Something went wrong"): string {
+  const message = errorMessage(payload);
+  return message === "Something went wrong" ? fallback : message;
+}

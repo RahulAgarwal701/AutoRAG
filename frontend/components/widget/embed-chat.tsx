@@ -3,7 +3,9 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ArrowUp, Bot, ExternalLink, FileText, Loader2, X } from "lucide-react";
 
-type Citation = { document: string; page?: number | null; snippet: string; link: string };
+import { Markdown, citationNumber } from "@/components/chat/markdown";
+
+type Citation = { index?: number | null; document: string; page?: number | null; snippet: string; link: string };
 type Message = { id: string; role: "user" | "assistant"; content: string; citations?: Citation[] };
 type WidgetConfig = { name: string; greeting: string; theme: Record<string, unknown> };
 type InitMessage = {
@@ -199,8 +201,8 @@ export function EmbedChat({ agentId }: { agentId: string }) {
         {messages.map((message) => (
           <div key={message.id} className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}>
             <div className={`max-w-[86%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-5 shadow-sm ${message.role === "user" ? "text-white" : "border bg-white text-slate-700"}`} style={message.role === "user" ? { background: primary } : undefined}>
-              {message.content || <Loader2 className="size-4 animate-spin" />}
-              {!!message.citations?.length && <div className="mt-2 flex flex-wrap gap-1.5 border-t border-slate-200/70 pt-2">{message.citations.map((citation, index) => <button key={`${citation.document}-${index}`} type="button" onClick={() => setActiveCitation(citation)} className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 hover:bg-slate-200">[{index + 1}]</button>)}</div>}
+              {message.content ? (message.role === "assistant" ? <Markdown content={message.content} citations={message.citations} className="text-[13px] [&_p]:leading-6" onCitationClick={(number) => { const position = message.citations?.findIndex((item, index) => citationNumber(item, index) === number) ?? -1; if (position >= 0 && message.citations) setActiveCitation(message.citations[position]); }} /> : message.content) : <Loader2 className="size-4 animate-spin" />}
+              {!!message.citations?.length && <div className="mt-2 flex flex-wrap gap-1.5 border-t border-slate-200/70 pt-2">{message.citations.map((citation, index) => <button key={`${citation.document}-${index}`} type="button" onClick={() => setActiveCitation(citation)} className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 hover:bg-slate-200">[{citationNumber(citation, index)}]</button>)}</div>}
             </div>
           </div>
         ))}

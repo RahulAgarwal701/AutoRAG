@@ -39,19 +39,19 @@ export function AgentsList() {
           <div className="h-1 bg-gradient-to-r from-violet-500 via-indigo-500 to-sky-400" />
           <div className="p-6">
             <div className="flex items-start justify-between gap-4">
-              <span className="grid size-11 place-items-center rounded-2xl bg-slate-950 text-white">
+              <span className="grid size-11 place-items-center rounded-2xl bg-gradient-to-br from-violet-500 to-indigo-600 text-white">
                 <Bot className="size-5" />
               </span>
               <Badge tone="success"><span className="mr-1.5 size-1.5 rounded-full bg-emerald-500" />Active</Badge>
             </div>
             <h2 className="mt-5 truncate text-lg font-semibold">{agent.name}</h2>
-            <p className="mt-1 line-clamp-2 min-h-10 text-sm leading-5 text-slate-500">{agent.system_prompt}</p>
+            <p className="mt-1 line-clamp-2 min-h-10 text-sm leading-5 text-muted-foreground">{agent.system_prompt}</p>
             <div className="mt-5 flex flex-wrap gap-2">
               <Badge tone="primary">{agent.llm_provider}</Badge>
               <Badge>{agent.model}</Badge>
             </div>
             <div className="mt-6 flex items-center justify-between border-t pt-4">
-              <span className="text-xs text-slate-400">Created {formatDate(agent.created_at)}</span>
+              <span className="text-xs text-muted-foreground">Created {formatDate(agent.created_at)}</span>
               <Link href={`/dashboard/agents/${agent.id}`} className="focus-ring rounded-lg text-sm font-semibold text-primary">
                 Manage <ArrowRight className="ml-1 inline size-3.5 transition group-hover:translate-x-0.5" />
               </Link>

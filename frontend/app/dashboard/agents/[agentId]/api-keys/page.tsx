@@ -1,6 +1,6 @@
-import { ApiKeyManager } from "@/components/dashboard/api-key-manager";
+import { redirect } from "next/navigation";
 
 export default async function ApiKeysPage({ params }: { params: Promise<{ agentId: string }> }) {
   const { agentId } = await params;
-  return <ApiKeyManager agentId={agentId} />;
+  redirect(`/dashboard/agents/${agentId}/deploy`);
 }

@@ -55,18 +55,19 @@ def create_token(subject: uuid.UUID, token_type: TokenType, expires_delta: timed
     )
 
 
-def create_token_pair(user_id: uuid.UUID) -> tuple[str, str]:
+def create_token_pair(user_id: uuid.UUID, *, remember_me: bool = False) -> tuple[str, str]:
     settings = get_settings()
     access_token = create_token(
         user_id,
         "access",
         timedelta(minutes=settings.access_token_expire_minutes),
     )
-    refresh_token = create_token(
-        user_id,
-        "refresh",
-        timedelta(days=settings.refresh_token_expire_days),
+    refresh_days = (
+        settings.remember_me_refresh_token_expire_days
+        if remember_me
+        else settings.refresh_token_expire_days
     )
+    refresh_token = create_token(user_id, "refresh", timedelta(days=refresh_days))
     return access_token, refresh_token
 
 

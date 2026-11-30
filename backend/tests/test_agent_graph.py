@@ -175,6 +175,7 @@ async def test_stream_removes_unretrieved_citations_and_maps_valid_ones() -> Non
     assert "[99]" not in streamed
     assert result["citations"] == [
         {
+            "index": 1,
             "document": "invoice.pdf",
             "page": 2,
             "snippet": "The invoice total is $42.",

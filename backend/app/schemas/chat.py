@@ -9,6 +9,7 @@ class ChatRequest(BaseModel):
 
 
 class Citation(BaseModel):
+    index: int | None = None
     document: str
     page: int | None = None
     snippet: str
